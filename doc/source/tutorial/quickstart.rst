@@ -2,15 +2,14 @@
 Quick Start
 ===========
 
-This is a quick run-down on some of the basic operations in *igraph*, for those who are familiar with python coding and just want to get started as fast as possible. For a bit more of a information on what each of these commands do, check out the `getting started<>`_ tutorial.
+This is a quick run-down on the basic operations in *igraph*, for those who are familiar with python coding and want to get started as fast as possible. It's also a great cheat sheet for people returning to *igraph* after a long time. For a more in depth tutorial, check out the `getting started <>`_ tutorial.
 
-.. TODO: Table of contents
-.. TODO: Fill in empty links
+.. Please note that all links in this tutorial are placeholders, and are liable to change.
 
-Constructing a Graph
-====================
+Constructing Graphs
+===================
 
-To construct a graph by hand, we first add on the number of vertices we need, followed by the edges in a list. To make a directed graph, use ``ig.Graph(directed=True)``
+To construct an undirected graph by hand, we first add on the number of vertices we need, followed by the edges in a list. For an directed graph, use ``Graph(directed=True)``
 
 .. code-block:: python
 
@@ -20,7 +19,7 @@ To construct a graph by hand, we first add on the number of vertices we need, fo
     g.add_vertices(5)
     g.add_edges([(0, 2), (2, 4), (4, 1), (1, 3), (3, 0)])
 
-If we need to delete vertices or edges, we need a list of their ids. If we don't know the id of a particular edge, but we know the two vertex endpoint ids, we can use ``get_eid()`` to retrieve the edge.
+If we need to delete vertices or edges, we need a list of their ids. Each vertex and edge will be assigned and ID, which is used to reference each object. If we don't know the id of a particular edge, but we know the two vertex endpoint ids, we can use ``get_eid()`` to retrieve the edge.
 
 .. code-block:: python
 
@@ -29,13 +28,14 @@ If we need to delete vertices or edges, we need a list of their ids. If we don't
     edge = g.get_eid(3, 0)
     g.delete_edges([edge])
 
-Be careful when deleting vertices and edges, since it can change the ids of the other vertices and edges. To keep track of specific vertices or edges, we can `assign them attributes<Setting Attributes>`_.
+Deleting vertices and edges can relabel the ids of other vertices and edges, so be careful when using IDs to reference objects. To keep track of specific vertices or edges, we can `assign them attributes<Setting Attributes>`_.
 
-For all these commands, you can replace a list with a single instance of the vertex or edge that you want to add.
+Also note that all the commands so far, we can replace lists of vertices/edges with a single instance of the vertex/edge that you want to add. For example, ``g.delete_vertices(3)`` will delete just vertex ID 3.
 
-Generating a Graph
-==================
-To generate large graphs, use one of *igraph*'s many graph generators. For a full list of graph generators, check out the `graph generator docs<https://igraph.org/c/doc/igraph-Generators.html>`_.
+
+Generating Graphs
+=================
+To generate large graphs, use one of *igraph*'s many graph generators.
 
 .. code-block:: python
 
@@ -52,6 +52,7 @@ To generate large graphs, use one of *igraph*'s many graph generators. For a ful
     # Generate a 7 vertex random graph, with each edge existing with probability 0.5
     g_random = ig.Erdos_Renyi(n=7, p=0.5)
 
+For a full list of graph generators, check out the `graph generator docs<https://igraph.org/c/doc/igraph-Generators.html>`_.
 
 Setting Attributes
 ==================
@@ -69,7 +70,7 @@ Each *igraph* Graph, vertex and edge contains a dictionary which can be used to 
     g.vs["population"] = [8.62e+6, 8.74e+5, 4.08e+6]
     g.es["distance"] = [4160, 559, 3980]
 
-``g.vs`` and ``g.es`` return vertex sequences and edge sequences. To set individual attributes, we can index them like arrays to obtain the underlying vertex/edge.
+:attr:`~Graph.vs` and :attr:`~Graph.es` are vertex sequences and edge sequences. To set individual attributes, we can index them like arrays to obtain the underlying vertex/edge.
 
 .. code-block:: python
 
@@ -79,23 +80,28 @@ Each *igraph* Graph, vertex and edge contains a dictionary which can be used to 
     g.es[1]["distance"] = 2960
     g.es[2]["distance"] = 1180
 
+Note that to make things easier, *igraph* will accept vertex names almost anywhere it accepts vertex IDs!
+
 Graph Properties
 ================
 
-Here are a couple of basic graph properties to reference from. For a full list, check out `the API<>`_
+*igraph* supports a large variety of graph, vertex and edge properties which can queried. Here are a few common ones and their usages.
 
 .. code-block:: python
 
-   # Graph properties
-    g.is_simple()       # returns whether the graph is simple (no multiple edges or self loops)
+   # Find graph properties
     g.is_connected()    # returns whether the graph is connected
     g.is_isomorphic(g2) # returns whether the two graphs are isomorphic
 
-    # Vertex properties
+    # Find vertex properties
     g.vs[0].degree()    # returns the degree
-    g.vs[0].neighbors() # returns a list of neighbors as vertex ids
+    g.vs[0].neighbors() # returns the list of neighboring vertices
+    g.vs[0].incident()  # returns the list of outgoing edges
 
-.. TODO: Add some more common properties, like shortest path or checking whether two nodes are connected. People using quick start are competent, so more advanced stuff like edge betweeness is suitable here.
+    # Find a shortest path from New York to every other city
+    paths = g.get_shortest_paths("New York", weights=g.es["distance"])
+
+For a full list, check out `the Graph API<https://igraph.org/python/doc/api/igraph._igraph.GraphBase.html>`_.
 
 Displaying Graphs
 =================
@@ -107,13 +113,65 @@ To display a graph, first choose a layout algorithm.
     layout = g.layout("circle")
     ig.plot(g, layout=layout)
 
-    # Plot a graph with vertices arranged more naturally (Kamada-Kawai Algorithm)
+    # Plot a graph with vertices arranged naturally (using the Kamada-Kawai Algorithm)
     layout = g.layout("kamada_kawai")
     ig.plot(g, layout=layout)
 
-The ``label`` and ``color`` attributes of each vertex are used by default. Alternatively, they can be passed as a separate list into the ``plot()`` function too.
+The ``label`` and ``color`` attributes of each vertex are used by default if not specified. Alternatively, they can be passed as a separate list into the ``plot()`` function too. ``bbox`` and ``margin`` can be used to adjust the size of the bounding box and margin as well. For a full list of arguments, check out the `tutorial<https://igraph.org/python/doc/tutorial/tutorial.html#layouts-and-plotting>`_
 
-.. TODO Finish off this section
+.. code-block:: python
 
-Saving Graphs
-=============
+   # Create a sample graph
+    g = ig.Graph(n=3)
+    g.add_edges([(0, 1), (1, 2), (2, 0)])
+    g["title"] = "Cities of America"
+    g.vs["name"] = ["New York", "San Francisco", "Los Angeles"]
+    g.vs["population"] = [8622357, 874961, 4085014]
+    g.es["distance"] = [4160, 559, 3980]
+
+    # Plot out the graph
+    layout = g.layout("kk")
+    ig.plot(
+        g,
+        layout=layout,
+        vertex_size=15,
+        vertex_color=["lightblue", "orange", "orange"],
+        vertex_shape=["rectangle","circle", "circle"],
+        vertex_label=g.vs["name"],
+        vertex_label_dist=3,
+        edge_width=[dist/2000 for dist in g.es["distance"]],
+        bbox=(500,500),
+        margin=50
+    )
+
+.. figure:: ./figures/america.png
+   :alt: The visual representation of our city network
+   :align: center
+
+   Our fully visualised map of America
+
+Saving Graphs and Plots
+=======================
+To save the plot as an image file, add on the file location as an argument to :meth:`plot`. *igraph* will save the file in the same format as the extension specified in the file name.
+
+.. code-block:: python
+
+   # Save a graph as an image file
+    ig.plot(g, "figures/america.png", layout=layout)
+    ig.plot(g, "figures/america.jpg", layout=layout)
+    ig.plot(g, "figures/america.pdf", layout=layout)
+
+To save a graph in order for it to be loaded again by *igraph* or some other software, use :meth:`save` and :meth:`load`. *igraph* supports a range of standard graph format specifications, though if you would like to preserve attributes, it's best to stick with GraphML or GML. For a full list of supported graph formats, checkout `the tutorial.<https://igraph.org/python/tutorial/0.9.8/tutorial.html#saving-plots>`_
+
+.. code-block:: python
+
+   # Export and import a graph as a GML file.
+    g.save("graphs/america.gml")
+    g = ig.load("graphs/america.gml")
+
+So... What now?
+===============
+By now, you should have an idea of how to use *igraph*'s capabilities to set up and plot your own graphs.
+
+- If you're new to *igraph*, check out the `getting started<>`_ tutorial for a more in depth look into each of these functions.
+- If you're looking to unlock more of *igraph*'s power, definitely check out the `advanced tutorial<>`_ for more detailed explanations on how to leverage *igraphs* features.
